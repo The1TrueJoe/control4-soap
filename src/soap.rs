@@ -39,11 +39,11 @@ use crate::xml::escape;
 pub const TLS_PORT: u16 = 5021;
 const DEFAULT_TIMEOUT: Duration = Duration::from_secs(60);
 
-/// How openComposer identifies itself to a controller's HTTP services (the web API broker and
-/// driver web tabs). It is the honest product name and version, not a Composer build string:
-/// controllers accept a request on its client certificate and route, so the User-Agent only
-/// needs to be a sensible, truthful identifier. We deliberately do not impersonate Composer.
-pub const USER_AGENT: &str = concat!("openComposer/", env!("CARGO_PKG_VERSION"));
+/// A truthful default User-Agent for a controller's HTTP services (the web API broker, driver
+/// web tabs). Controllers accept a request on its client certificate, not its User-Agent, so
+/// this only needs to be honest; applications usually send their own name instead. It
+/// deliberately does not impersonate Composer.
+pub const USER_AGENT: &str = concat!("control4-soap/", env!("CARGO_PKG_VERSION"));
 
 #[derive(Debug, thiserror::Error)]
 pub enum SoapError {
@@ -84,8 +84,8 @@ impl Identity {
         if certs.is_empty() {
             return Err(SoapError::Identity("no CERTIFICATE block found".into()));
         }
-        let key = PrivateKeyDer::from_pem_slice(key_pem)
-            .map_err(|e| SoapError::Identity(format!("private key: {e}")))?;
+        let key =
+            PrivateKeyDer::from_pem_slice(key_pem).map_err(|e| SoapError::Identity(format!("private key: {e}")))?;
         Ok(Self { certs, key: Arc::new(key) })
     }
 
@@ -353,17 +353,17 @@ impl Connection {
 /// TLS settings for talking to a controller as Composer does: our client certificate
 /// (legacy RSA keys allowed), the controller's certificate pinned by fingerprint.
 /// The returned cell receives the fingerprint the controller presented.
-pub fn tls_config(identity: &Identity, pin: Option<&str>) -> Result<(rustls::ClientConfig, Arc<StdMutex<Option<String>>>)> {
+pub fn tls_config(
+    identity: &Identity,
+    pin: Option<&str>,
+) -> Result<(rustls::ClientConfig, Arc<StdMutex<Option<String>>>)> {
     let provider = Arc::new(CryptoProvider {
         key_provider: &crate::keys::FALLBACK_KEYS,
         ..rustls::crypto::ring::default_provider()
     });
     let seen = Arc::new(StdMutex::new(None));
-    let verifier = PinVerifier {
-        pin: pin.map(|p| p.to_ascii_lowercase()),
-        seen: seen.clone(),
-        provider: provider.clone(),
-    };
+    let verifier =
+        PinVerifier { pin: pin.map(|p| p.to_ascii_lowercase()), seen: seen.clone(), provider: provider.clone() };
     let config = rustls::ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
         .map_err(|e| SoapError::Identity(e.to_string()))?
@@ -386,7 +386,8 @@ pub fn web_tls_config(pin: Option<&str>) -> rustls::ClientConfig {
 pub fn web_tls_config_seen(pin: Option<&str>) -> (rustls::ClientConfig, Arc<StdMutex<Option<String>>>) {
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let seen = Arc::new(StdMutex::new(None));
-    let verifier = PinVerifier { pin: pin.map(|p| p.to_ascii_lowercase()), seen: seen.clone(), provider: provider.clone() };
+    let verifier =
+        PinVerifier { pin: pin.map(|p| p.to_ascii_lowercase()), seen: seen.clone(), provider: provider.clone() };
     let config = rustls::ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
         .expect("ring supports the default TLS versions")
@@ -507,9 +508,9 @@ impl ServerCertVerifier for PinVerifier {
         let fp = hex::encode(Sha256::digest(end_entity.as_ref()));
         *self.seen.lock().unwrap() = Some(fp.clone());
         match &self.pin {
-            Some(p) if *p != fp => Err(rustls::Error::General(format!(
-                "controller certificate changed: expected {p}, got {fp}"
-            ))),
+            Some(p) if *p != fp => {
+                Err(rustls::Error::General(format!("controller certificate changed: expected {p}, got {fp}")))
+            }
             _ => Ok(ServerCertVerified::assertion()),
         }
     }

@@ -72,12 +72,24 @@ impl Signer for LegacySigner {
         let mut rng = rand_core::OsRng;
         let k = self.key.clone();
         let sig = match self.scheme {
-            SignatureScheme::RSA_PSS_SHA256 => pss::BlindedSigningKey::<Sha256>::new(k).try_sign_with_rng(&mut rng, message).map(|s| s.to_vec()),
-            SignatureScheme::RSA_PSS_SHA384 => pss::BlindedSigningKey::<Sha384>::new(k).try_sign_with_rng(&mut rng, message).map(|s| s.to_vec()),
-            SignatureScheme::RSA_PSS_SHA512 => pss::BlindedSigningKey::<Sha512>::new(k).try_sign_with_rng(&mut rng, message).map(|s| s.to_vec()),
-            SignatureScheme::RSA_PKCS1_SHA256 => pkcs1v15::SigningKey::<Sha256>::new(k).try_sign(message).map(|s| s.to_vec()),
-            SignatureScheme::RSA_PKCS1_SHA384 => pkcs1v15::SigningKey::<Sha384>::new(k).try_sign(message).map(|s| s.to_vec()),
-            SignatureScheme::RSA_PKCS1_SHA512 => pkcs1v15::SigningKey::<Sha512>::new(k).try_sign(message).map(|s| s.to_vec()),
+            SignatureScheme::RSA_PSS_SHA256 => {
+                pss::BlindedSigningKey::<Sha256>::new(k).try_sign_with_rng(&mut rng, message).map(|s| s.to_vec())
+            }
+            SignatureScheme::RSA_PSS_SHA384 => {
+                pss::BlindedSigningKey::<Sha384>::new(k).try_sign_with_rng(&mut rng, message).map(|s| s.to_vec())
+            }
+            SignatureScheme::RSA_PSS_SHA512 => {
+                pss::BlindedSigningKey::<Sha512>::new(k).try_sign_with_rng(&mut rng, message).map(|s| s.to_vec())
+            }
+            SignatureScheme::RSA_PKCS1_SHA256 => {
+                pkcs1v15::SigningKey::<Sha256>::new(k).try_sign(message).map(|s| s.to_vec())
+            }
+            SignatureScheme::RSA_PKCS1_SHA384 => {
+                pkcs1v15::SigningKey::<Sha384>::new(k).try_sign(message).map(|s| s.to_vec())
+            }
+            SignatureScheme::RSA_PKCS1_SHA512 => {
+                pkcs1v15::SigningKey::<Sha512>::new(k).try_sign(message).map(|s| s.to_vec())
+            }
             other => return Err(rustls::Error::General(format!("unsupported signature scheme {other:?}"))),
         };
         sig.map_err(|e| rustls::Error::General(format!("RSA signing failed: {e}")))

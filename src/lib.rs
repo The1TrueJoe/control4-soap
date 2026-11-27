@@ -9,10 +9,7 @@
 //!   [`soap::Event`], [`soap::Identity`], and the TLS/pinning setup.
 //! - [`xml`] — small read helpers over `roxmltree` used by the protocol.
 //!
-//! Only the protocol layer lives here. openComposer's project model, Director
-//! client, agents, and op-authoring stay in openComposer: they are coupled to
-//! app-domain modules (agents, takeover, ops) and are not part of the shared
-//! wire protocol. See `DESIGN.md` for the boundary and why.
+//! This crate is the wire protocol only: no project model or Director client.
 
 pub mod soap;
 pub mod xml;

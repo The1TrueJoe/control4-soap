@@ -1,20 +1,17 @@
-# control4-soap — the c4soap wire protocol + client, shared by three consumers:
-# control4-navigator-sink-lib, control4-fake-navigator, and openComposer.
-#
-# This crate currently holds the PROTOCOL layer only (soap.rs + xml.rs). The
-# model/client layers are blocked by app-domain coupling in openComposer — see
-# DESIGN.md §2/§4. `publish = false` is a guard: the owner removes it to publish
-# (see PUBLISH.md); nothing is published tonight.
 [package]
 name = "control4-soap"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.85"
+authors = ["Joseph Telaak"]
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+documentation = "https://docs.rs/control4-soap"
 description = "c4soap: the Control4 Director wire protocol — cert-pinned XML-over-TLS, with a typed, byte-exact request builder."
 repository = "https://github.com/The1TrueJoe/control4-soap"
 keywords = ["control4", "c4soap", "director", "home-automation", "tls"]
 categories = ["network-programming", "api-bindings"]
-# license = "..."  # set before publishing (see PUBLISH.md)
-publish = false  # guard: refuses an accidental `cargo publish` until the owner removes it
+exclude = [".github/"]
 
 [dependencies]
 hex = "0.4.3"
