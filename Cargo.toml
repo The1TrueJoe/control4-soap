@@ -2,7 +2,7 @@
 name = "control4-soap"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 authors = ["Joseph Telaak"]
 license = "MIT OR Apache-2.0"
 readme = "README.md"
