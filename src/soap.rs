@@ -191,13 +191,13 @@ impl Reply {
         if !head.contains(r#"result="1""#) {
             return Err(SoapError::Director { method: self.method.clone(), message: self.body().to_string() });
         }
-        if let Ok(doc) = self.doc() {
-            if let Some(e) = doc.descendants().find(|n| n.has_tag_name("error")) {
-                return Err(SoapError::Director {
-                    method: self.method.clone(),
-                    message: e.text().unwrap_or("unknown error").to_string(),
-                });
-            }
+        if let Ok(doc) = self.doc()
+            && let Some(e) = doc.descendants().find(|n| n.has_tag_name("error"))
+        {
+            return Err(SoapError::Director {
+                method: self.method.clone(),
+                message: e.text().unwrap_or("unknown error").to_string(),
+            });
         }
         Ok(self)
     }
@@ -402,11 +402,11 @@ pub fn web_tls_config_seen(pin: Option<&str>) -> (rustls::ClientConfig, Arc<StdM
 /// (`127.0.0.1:15021`); a bare IPv6 address (several colons) is taken as a host.
 pub fn split_addr(addr: &str, default_port: u16) -> (String, u16) {
     let a = addr.trim();
-    if let Some(rest) = a.strip_prefix('[') {
-        if let Some((h, tail)) = rest.split_once(']') {
-            let port = tail.strip_prefix(':').and_then(|p| p.parse().ok()).unwrap_or(default_port);
-            return (h.to_string(), port);
-        }
+    if let Some(rest) = a.strip_prefix('[')
+        && let Some((h, tail)) = rest.split_once(']')
+    {
+        let port = tail.strip_prefix(':').and_then(|p| p.parse().ok()).unwrap_or(default_port);
+        return (h.to_string(), port);
     }
     match a.rsplit_once(':') {
         Some((h, p)) if !h.contains(':') => match p.parse() {
