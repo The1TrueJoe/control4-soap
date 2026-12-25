@@ -7,10 +7,14 @@
 //! - [`soap`] — the protocol: [`soap::Connection`], the typed [`soap::Call`]
 //!   builder (byte-exact, test-locked — not a generic serializer), [`soap::Reply`],
 //!   [`soap::Event`], [`soap::Identity`], and the TLS/pinning setup.
+//! - [`devicecommand`] — the `<devicecommand>` payload drivers, agents and
+//!   programming lines take: [`devicecommand::DeviceCommand`] builds it
+//!   byte-exact and reads it back.
 //! - [`xml`] — small read helpers over `roxmltree` used by the protocol.
 //!
 //! This crate is the wire protocol only: no project model or Director client.
 
+pub mod devicecommand;
 pub mod soap;
 pub mod xml;
 
