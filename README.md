@@ -24,6 +24,16 @@ async fn demo(identity: &Identity) -> Result<(), Box<dyn std::error::Error>> {
   `Identity`, and the TLS/pinning setup (`tls_config`, `split_addr`). `Call`
   reproduces Composer's exact wire bytes and is test-locked; it is not a
   generic XML serializer.
+- `devicecommand`: the `<devicecommand>` payload of `SendToDevice` and of
+  programming lines. `DeviceCommand` builds it byte-exact and reads it back;
+  `is_read_command` and `reply_failure` are the conventions around it.
+
+  ```rust
+  use control4_soap::{devicecommand::DeviceCommand, soap::Call};
+
+  let data = DeviceCommand::new("SET_LEVEL").param("LEVEL", "INTEGER", "75");
+  let call = Call::new("SendToDevice").num("iddevice", 30).xml("data", data);
+  ```
 - `xml`: small `roxmltree` read helpers used by the protocol.
 
 Composer issues RSA client keys shorter than 2048 bits, which `ring` refuses;
